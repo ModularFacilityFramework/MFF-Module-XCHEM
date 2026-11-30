@@ -4,6 +4,7 @@
 // coreApi prop (docs/MFF-Core_module-core-api.md).
 import React, { useEffect, useState } from 'react';
 import styles from '../styles/OverviewTab.module.css';
+import { formatDate } from '../formatDate';
 
 const tableStyle = { width: '100%', borderCollapse: 'collapse' };
 const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid #ddd', fontSize: '13px', backgroundColor: '#f8f9fa' };
@@ -65,7 +66,7 @@ function OverviewTab({ coreApi, selection }) {
             <tr key={c.id}>
               <td style={tdStyle}>{c.title}</td>
               <td style={tdStyle}>{c.status}</td>
-              <td style={tdStyle}>{new Date(c.created_at).toLocaleDateString('en-GB')}</td>
+              <td style={tdStyle}>{formatDate(c.created_at)}</td>
             </tr>
           ))}
         </tbody>
