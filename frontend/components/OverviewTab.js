@@ -66,7 +66,7 @@ function OverviewTab({ coreApi, selection }) {
             <tr key={c.id}>
               <td style={tdStyle}>{c.title}</td>
               <td style={tdStyle}>{c.status}</td>
-              <td style={tdStyle}>{formatDate(c.created_at)}</td>
+              <td style={tdStyle}>{formatDate(coreApi, c.created_at)}</td>
             </tr>
           ))}
         </tbody>
