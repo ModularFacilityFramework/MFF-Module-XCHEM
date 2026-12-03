@@ -7,8 +7,9 @@ import styles from '../styles/OverviewTab.module.css';
 import { formatDate } from '../formatDate';
 
 const tableStyle = { width: '100%', borderCollapse: 'collapse' };
-const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid #ddd', fontSize: '13px', backgroundColor: '#f8f9fa' };
-const tdStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid #eee', fontSize: '13px' };
+// Core's theme variables (core >= 0.1.275), no hex colours.
+const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px', backgroundColor: 'var(--surface-alt)', color: 'var(--ink)' };
+const tdStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px', color: 'var(--ink)' };
 
 // Fallbacks for a core older than the shared sortable-table helpers (v0.1.223).
 const useUnsortedRows = rows => ({ rows });
@@ -52,7 +53,6 @@ function OverviewTab({ coreApi, selection }) {
 
   return (
     <div className={styles.container}>
-      <h3>Fragment-screening campaigns</h3>
       <table style={tableStyle}>
         <thead>
           <tr>

@@ -29,6 +29,7 @@ export function register(coreApi) {
   coreApi.registerDashboardTab(manifest.id, {
     key: manifest.id,
     label: manifest.label,
+    icon: 'XC', // shown in the left menu; an older core ignores it
     component: () => <Dashboard coreApi={coreApi} />,
     position: 11 // placeholder - see comment above; real value depends on core's published numbers
   });
@@ -37,6 +38,7 @@ export function register(coreApi) {
     key: manifest.id,
     label: manifest.label,
     path: `/${manifest.id}`,
+    icon: 'XC',
     component: () => <Dashboard coreApi={coreApi} />
   });
 }
