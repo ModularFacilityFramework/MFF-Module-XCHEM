@@ -17,9 +17,9 @@ import OverviewTab from './OverviewTab';
 import PageAccessTab from './PageAccessTab';
 import { usePageState } from '../usePageState';
 
-// 'page-access' is deliberately not in here - it's staff-only by the same
-// canManageUsers check that gates editing it in PageAccessTab.js, not
-// something the access list itself can grant/revoke.
+// 'page-access' is deliberately not in here - who sees it is decided by
+// canManageUsers, not something the access list itself can grant/revoke. Who
+// may change it is the server's rule, asked for in PageAccessTab.js.
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];

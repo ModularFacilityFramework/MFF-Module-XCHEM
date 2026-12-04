@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePageState } from '../usePageState';
 
 // Colours are core's theme variables (core >= 0.1.275), never hex.
@@ -21,15 +21,16 @@ function PlainHeader({ table, column, label, ...thProps }) {
 }
 
 function PageAccessTab({ coreApi }) {
-  const { api, useAuth, useRoles } = coreApi;
+  const { api } = coreApi;
   // Which one is used is fixed for the whole session, so hook order is stable.
   const useSortedRows = coreApi.useSortedRows || useUnsortedRows;
   const SortHeader = (coreApi.ui && coreApi.ui.SortHeader) || PlainHeader;
-  const { userData } = useAuth();
-  const { canManageUsers } = useRoles(userData);
+  // Asked of the server, so Save is only offered to those it will accept.
+  // null = not answered yet.
+  const [canSave, setCanSave] = useState(null);
   const [pages, setPages] = useState([]);
   const [roles, setRoles] = useState([]);
-  const [access, setAccess] = useState({});
+  const [savedAccess, setSavedAccess] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -37,16 +38,21 @@ function PageAccessTab({ coreApi }) {
   // Unsaved role-grid edits are a form draft: kept across leaving the tab and
   // reloads (per user) until saved, so a half-done edit isn't lost. null = no draft.
   const [draft, setDraft, resetDraft] = usePageState(coreApi, 'xchem.pageAccess.draft', null, v => v === null || (typeof v === 'object' && !Array.isArray(v)));
-  const initialDraft = useRef(draft);
+  // A read-only user sees what is in force, never an old unsaved edit.
+  const access = canSave && draft ? draft : savedAccess;
+
+  useEffect(() => {
+    api.get('/xchem/page-access/can-save').then(() => setCanSave(true)).catch(() => setCanSave(false));
+  }, [api]);
 
   useEffect(() => {
     api.get('/xchem/page-access')
       .then(res => {
         setPages(res.data.pages);
         setRoles(res.data.roles);
-        // Restore the draft over the server copy; the server ignores unknown
-        // roles/pages on save, so a stale draft can't cause an error.
-        setAccess(initialDraft.current && typeof initialDraft.current === 'object' ? initialDraft.current : res.data.access);
+        // A draft is shown over this; the server ignores unknown roles/pages
+        // on save, so a stale draft can't cause an error.
+        setSavedAccess(res.data.access);
       })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
@@ -63,30 +69,28 @@ function PageAccessTab({ coreApi }) {
   const table = useSortedRows(pages, columns, { rememberAs: 'xchem.pageAccess.table', defaultSort: null });
 
   function toggleRole(pageKey, role) {
-    if (!canManageUsers) return;
+    if (!canSave) return;
     setSaved(false);
     const current = access[pageKey] || [];
     const nextRoles = current.includes(role) ? current.filter(r => r !== role) : [...current, role];
-    const nextAccess = { ...access, [pageKey]: nextRoles };
-    setAccess(nextAccess);
-    setDraft(nextAccess);
+    setDraft({ ...access, [pageKey]: nextRoles });
   }
 
   function handleSave() {
     setSaving(true);
     setError('');
     api.put('/xchem/page-access', { access })
-      .then(() => { setSaved(true); resetDraft(); })
+      .then(() => { setSavedAccess(access); setSaved(true); resetDraft(); })
       .catch(err => setError(err.message))
       .finally(() => setSaving(false));
   }
 
-  if (loading) return <div style={loadingStyle}>Loading...</div>;
+  if (loading || canSave === null) return <div style={loadingStyle}>Loading...</div>;
   if (error) return <div style={errorStyle}>{error}</div>;
 
   return (
     <div>
-      {!canManageUsers && <p style={hintStyle}>Read-only - only staff-level users in this module can change page access.</p>}
+      {!canSave && <p style={hintStyle}>Read-only - you cannot change page access.</p>}
       <div style={wrapperStyle}>
         <table style={tableStyle}>
           <thead style={theadStyle}>
@@ -101,7 +105,7 @@ function PageAccessTab({ coreApi }) {
                 <td style={tdStyle}>{page.label}</td>
                 {roles.map(role => (
                   <td key={role} style={tdStyle}>
-                    <input type="checkbox" checked={(access[page.key] || []).includes(role)} disabled={!canManageUsers} onChange={() => toggleRole(page.key, role)} />
+                    <input type="checkbox" checked={(access[page.key] || []).includes(role)} disabled={!canSave || saving} onChange={() => toggleRole(page.key, role)} />
                   </td>
                 ))}
               </tr>
@@ -109,7 +113,7 @@ function PageAccessTab({ coreApi }) {
           </tbody>
         </table>
       </div>
-      {canManageUsers && (
+      {canSave && (
         <div>
           <button style={saveButtonStyle} onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
           {saved && <span style={savedChipStyle}>Saved</span>}
