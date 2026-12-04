@@ -5,13 +5,11 @@ const express = require('express');
 const manifest = require('../module.manifest.json');
 const createPool = require('./config/database');
 const buildCampaignRouter = require('./routes/campaignRoutes');
-const buildPageAccessRouter = require('./routes/pageAccessRoutes');
 
 module.exports = function register(coreApi) {
   const moduleApi = { ...coreApi, pool: createPool(coreApi.getModuleConfig()) };
   const router = express.Router();
   router.use(buildCampaignRouter(moduleApi));
-  router.use(buildPageAccessRouter(moduleApi));
   return {
     router,
     moduleId: manifest.id,

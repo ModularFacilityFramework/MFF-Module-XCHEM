@@ -30,6 +30,7 @@ export function register(coreApi) {
     key: manifest.id,
     label: manifest.label,
     icon: 'XC', // shown in the left menu; an older core ignores it
+    pageKey: 'overview', // core hides the tab from anyone not granted the page
     component: () => <Dashboard coreApi={coreApi} />,
     position: 11 // placeholder - see comment above; real value depends on core's published numbers
   });
@@ -39,6 +40,7 @@ export function register(coreApi) {
     label: manifest.label,
     path: `/${manifest.id}`,
     icon: 'XC',
+    pageKey: 'overview',
     component: () => <Dashboard coreApi={coreApi} />
   });
 }

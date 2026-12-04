@@ -6,18 +6,15 @@ XCHEM module for MFF-core (module id `xchem`), for fragment-screening campaigns.
 
 It lists the campaigns of the project chosen at the top of the page. Campaigns cannot yet be created, opened or changed, so the list is empty on a new install.
 
-| Tab | What it is for | Who gets it |
-|---|---|---|
-| Overview | The chosen project's campaigns | Staff, and the roles ticked on Page Access |
-| Page Access | Choose which roles get the Overview tab | Staff see it; only developers and administrators can save |
-
-Staff are the roles `developer`, `administrator`, `facility_manager` and `facility_staff`.
+| Page | What it is for |
+|---|---|
+| `overview` (Overview) | The chosen project's campaigns |
 
 ## Access control
 
-The server enforces both of these for the campaign list; the screen only reflects them.
+The campaign list needs both of these. The server enforces them; the screen only reflects them.
 
-- **Tab access**: `backend/services/pageAccess.js` decides who may use a tab. A route behind a tab takes `requireTab(coreApi, '<tab key>')`.
+- **Page access**: the pages are declared in `module.manifest.json` (`"pages"`) and granted in MFF-core under Setup, Preferences, Access. A page with no grant is closed: only developers and administrators (and core's superuser role, if one is set) have it. Routes take `coreApi.requirePage('<page key>')`, and the tab and menu entry carry the same `pageKey`, so core hides them from everyone else.
 - **Project access**: core decides who can read a project (`coreApi.projects.access`). A project the user cannot read answers "not found".
 
 ## Requirements
@@ -36,10 +33,7 @@ All are under the module's mount path and need a signed-in user.
 
 | Route | Purpose | Who |
 |---|---|---|
-| `GET /campaigns?project_id=N` | Campaigns of a project | Overview access and read access to the project |
-| `GET /page-access` | Tabs, roles, grants, and the caller's own tabs | Any user of the module |
-| `GET /page-access/can-save` | Whether the caller may change them | Developers and administrators |
-| `PUT /page-access` | Save the grants | Developers and administrators |
+| `GET /campaigns?project_id=N` | Campaigns of a project | The `overview` page and read access to the project |
 
 ## Layout
 
@@ -47,9 +41,9 @@ All are under the module's mount path and need a signed-in user.
 module.manifest.json   id, label, version, table prefix, mount path
 backend/
   index.js             entry point: register(coreApi)
-  routes/              campaigns and page access
-  services/            tab access rule; campaign items on Science projects (not used by a route yet)
-  db/schema.sql        tables xchem_campaigns and xchem_page_access
+  routes/              campaigns
+  services/            campaign items on Science projects (not used by a route yet)
+  db/schema.sql        table xchem_campaigns
 frontend/
   index.js             entry point: dashboard tab and menu page
   components/          the module's tabs

@@ -1,15 +1,15 @@
 // Fragment-screening campaigns, always read within one project. Two checks, both
-// needed: access to the Overview tab (this module's Page Access), and membership
-// of the project, decided by core (coreApi.projects.access, fails closed).
-// Every route behind the Overview tab takes both.
+// needed: the module's "overview" page (module.manifest.json "pages", granted in
+// core's Preferences -> Access), and membership of the project, decided by core
+// (coreApi.projects.access, fails closed). Every route behind the Overview tab
+// takes both.
 // See docs/MFF-Core_module-core-api.md, "Projects".
 const express = require('express');
 const fail = require('../errors');
-const { requireTab } = require('../services/pageAccess');
 
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
-  const overview = requireTab(coreApi, 'overview');
+  const overview = coreApi.requirePage('overview');
 
   // GET /api/xchem/campaigns?project_id=N - campaigns of a project the user can read
   router.get('/campaigns', coreApi.authenticateToken, overview, async (req, res) => {

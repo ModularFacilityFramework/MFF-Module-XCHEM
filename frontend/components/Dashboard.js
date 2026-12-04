@@ -8,20 +8,16 @@
 // come from - they're not invented, they match core's own Setup tab
 // (Preferences/File Upload) exactly, so this stays visually native.
 //
-// Add a new tab here for every real page/section this module grows -
-// OverviewTab is this template's one example tab, PageAccessTab is a
-// genuinely reusable pattern (gate this module's own tabs by role), not
-// template filler - keep it as new tabs get added.
-import React, { useEffect, useState } from 'react';
+// Add a new tab here for every real page/section this module grows. Who gets a
+// page is core's decision: it is declared in module.manifest.json "pages", its
+// routes take coreApi.requirePage, and today's one page (overview) is also the
+// registration's pageKey (../index.js). With a second page, filter TABS with
+// coreApi.useModuleAccess and let the registration accept either.
+import React from 'react';
 import OverviewTab from './OverviewTab';
-import PageAccessTab from './PageAccessTab';
 import { usePageState } from '../usePageState';
 import { helpUi } from '../help';
 
-// Which of these a user gets is the server's answer (`mine`), the same rule its
-// routes enforce. 'page-access' is deliberately not in here - who sees it is
-// decided by canManageUsers, not something the access list itself can grant/revoke. Who
-// may change it is the server's rule, asked for in PageAccessTab.js.
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
@@ -47,42 +43,23 @@ function tabStyle(isActive) {
   };
 }
 
-const loadingStyle = { textAlign: 'center', padding: '20px' };
 const noticeStyle = { marginBottom: '16px' };
 const helpStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
 
 function Dashboard({ coreApi }) {
-  const { api, useAuth, useRoles } = coreApi;
-  const { userData } = useAuth();
-  const { canManageUsers } = useRoles(userData);
-
-  // The tabs this user may use, as the server decides them (Page Access).
-  const [allowed, setAllowed] = useState(null);
   // Selected tab survives leaving the page and reloads, per user. A saved tab
-  // that no longer exists or isn't visible to this user falls back to the
-  // first visible one below (currentTab), no error.
+  // that no longer exists falls back to the first one below (currentTab), no
+  // error.
   const [activeTab, setActiveTab] = usePageState(coreApi, 'xchem.dashboard.tab', null, v => v === null || typeof v === 'string');
 
-  useEffect(() => {
-    api.get('/xchem/page-access')
-      .then(res => setAllowed(res.data.mine || []))
-      .catch(() => setAllowed([]));
-  }, [api]);
-
-  if (allowed === null) return <div style={loadingStyle}>Loading...</div>;
-
-  const visibleTabs = TABS.filter(tab => allowed.includes(tab.key));
-  if (canManageUsers) visibleTabs.push({ key: 'page-access', label: 'Page Access', component: PageAccessTab });
-
-  const currentTab = visibleTabs.find(t => t.key === activeTab) || visibleTabs[0];
-  if (!currentTab) return <div style={loadingStyle}>You don't have access to any tab in this module.</div>;
+  const currentTab = TABS.find(t => t.key === activeTab) || TABS[0];
   const ActiveComponent = currentTab.component;
   const { HelpIcon } = helpUi(coreApi);
 
   const renderPage = selection => (
     <div>
       <div style={tabBarStyle}>
-        {visibleTabs.map(tab => (
+        {TABS.map(tab => (
           <div
             key={tab.key}
             style={tabStyle(tab.key === currentTab.key)}

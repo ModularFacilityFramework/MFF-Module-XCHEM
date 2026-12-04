@@ -23,13 +23,3 @@ CREATE TABLE IF NOT EXISTS xchem_campaigns (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY idx_project_id (project_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Backs PageAccessTab.js / pageAccessRoutes.js: which roles can use which of
--- this module's own tabs. A row's presence means that role has access to
--- that page_key - no row for a page means only staff have it (the rule is in
--- backend/services/pageAccess.js, and the server enforces it).
-CREATE TABLE IF NOT EXISTS xchem_page_access (
-  page_key VARCHAR(100) NOT NULL,
-  role VARCHAR(50) NOT NULL,
-  PRIMARY KEY (page_key, role)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
