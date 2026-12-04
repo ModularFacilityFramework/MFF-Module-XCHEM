@@ -3,6 +3,7 @@
 // (coreApi.projects.access, which never throws and fails closed).
 // See docs/MFF-Core_module-core-api.md, "Projects".
 const express = require('express');
+const fail = require('../errors');
 
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
@@ -13,15 +14,15 @@ module.exports = function buildRouter(coreApi) {
     if (!/^[1-9]\d{0,17}$/.test(raw)) return res.status(400).json({ error: 'project_id is required' });
     const projectId = Number(raw);
 
-    if (!coreApi.projects || !(await coreApi.projects.available())) {
-      return res.status(503).json({ error: 'Projects are not available (is the Science module installed?)' });
-    }
-    const access = await coreApi.projects.access(req.user, projectId);
-    // 404, not 403: a project the user cannot read must not be revealed.
-    if (!access || access.can_read !== true) return res.status(404).json({ error: 'Project not found' });
-
     let conn;
     try {
+      if (!coreApi.projects || !(await coreApi.projects.available())) {
+        return res.status(503).json({ error: 'Projects are not available (is the Science module installed?)' });
+      }
+      const access = await coreApi.projects.access(req.user, projectId);
+      // 404, not 403: a project the user cannot read must not be revealed.
+      if (!access || access.can_read !== true) return res.status(404).json({ error: 'Project not found' });
+
       conn = await coreApi.pool.getConnection();
       const rows = await conn.query(
         'SELECT id, project_id, title, status, created_at FROM xchem_campaigns WHERE project_id = ? ORDER BY created_at DESC, id DESC',
@@ -29,7 +30,7 @@ module.exports = function buildRouter(coreApi) {
       );
       res.json(rows);
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch campaigns', message: err.message });
+      fail(res, 'Failed to fetch campaigns', err);
     } finally {
       if (conn) conn.release();
     }
