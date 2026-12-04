@@ -18,8 +18,9 @@ import PageAccessTab from './PageAccessTab';
 import { usePageState } from '../usePageState';
 import { helpUi } from '../help';
 
-// 'page-access' is deliberately not in here - who sees it is decided by
-// canManageUsers, not something the access list itself can grant/revoke. Who
+// Which of these a user gets is the server's answer (`mine`), the same rule its
+// routes enforce. 'page-access' is deliberately not in here - who sees it is
+// decided by canManageUsers, not something the access list itself can grant/revoke. Who
 // may change it is the server's rule, asked for in PageAccessTab.js.
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
@@ -53,12 +54,10 @@ const helpStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px'
 function Dashboard({ coreApi }) {
   const { api, useAuth, useRoles } = coreApi;
   const { userData } = useAuth();
-  const { canManageUsers, roles: userRoles } = useRoles(userData);
+  const { canManageUsers } = useRoles(userData);
 
-  // PageAccessTab.js writes this same config - staff always see every tab
-  // (same as elsewhere in this module), everyone else only sees a tab once
-  // one of their roles has been explicitly granted it there.
-  const [access, setAccess] = useState(null);
+  // The tabs this user may use, as the server decides them (Page Access).
+  const [allowed, setAllowed] = useState(null);
   // Selected tab survives leaving the page and reloads, per user. A saved tab
   // that no longer exists or isn't visible to this user falls back to the
   // first visible one below (currentTab), no error.
@@ -66,15 +65,13 @@ function Dashboard({ coreApi }) {
 
   useEffect(() => {
     api.get('/xchem/page-access')
-      .then(res => setAccess(res.data.access))
-      .catch(() => setAccess({}));
+      .then(res => setAllowed(res.data.mine || []))
+      .catch(() => setAllowed([]));
   }, [api]);
 
-  if (access === null) return <div style={loadingStyle}>Loading...</div>;
+  if (allowed === null) return <div style={loadingStyle}>Loading...</div>;
 
-  const visibleTabs = TABS.filter(
-    tab => canManageUsers || (access[tab.key] || []).some(role => userRoles.includes(role))
-  );
+  const visibleTabs = TABS.filter(tab => allowed.includes(tab.key));
   if (canManageUsers) visibleTabs.push({ key: 'page-access', label: 'Page Access', component: PageAccessTab });
 
   const currentTab = visibleTabs.find(t => t.key === activeTab) || visibleTabs[0];

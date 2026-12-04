@@ -1,45 +1,65 @@
-# MFF-Module-template
+# MFF-Module-XCHEM
 
-Reusable starting point for an [MFF-core](../mff-core) feature module (chemicals inventory, SLURM monitoring, imaging, booking systems, etc.). Clone or copy this repo per new module, then rename it — see `docs/MFF-Module-template_module-manifest.md`.
+XCHEM module for MFF-core (module id `xchem`), for fragment-screening campaigns. Each campaign belongs to a project.
 
-## Why this exists
+## What it does now
 
-MFF-core's own architecture reserves `src/core/<moduleName>/` for modules, but gives no reusable starting point and no way to develop one without an mff-core checkout physically present. This template provides both:
+It lists the campaigns of the project chosen at the top of the page. Campaigns cannot yet be created, opened or changed, so the list is empty on a new install.
 
-- A documented, versioned contract (`coreApi`, see `docs/MFF-Core_module-core-api.md`) — the *only* way a module talks to core, so this repo never needs an mff-core checkout open alongside it during development.
-- A local dev harness (`dev/`) that stands in for real core, so `npm run dev` works with nothing but this repo checked out.
-- Installing means `git clone`-ing this repo directly to `App_frontend/src/core/<id>/` inside a real mff-core checkout (see `docs/MFF-Core_module-database-provisioning.md`) — a real checkout, `git pull`ed in place to update, never a copy or symlink of one. That's mff-core's own decision (its Modules admin page, or a plain `git clone`), not something this repo needs any tooling for.
+| Tab | What it is for | Who gets it |
+|---|---|---|
+| Overview | The chosen project's campaigns | Staff, and the roles ticked on Page Access |
+| Page Access | Choose which roles get the Overview tab | Staff see it; only developers and administrators can save |
 
-## Quick start
+Staff are the roles `developer`, `administrator`, `facility_manager` and `facility_staff`.
 
-```bash
-nvm use
-npm install
-cp dev/.env.dev.example dev/.env.dev   # edit if your local MariaDB isn't localhost/root/no-password
-npm run dev:db:setup
-npm run dev
+## Access control
+
+The server enforces both of these for the campaign list; the screen only reflects them.
+
+- **Tab access**: `backend/services/pageAccess.js` decides who may use a tab. A route behind a tab takes `requireTab(coreApi, '<tab key>')`.
+- **Project access**: core decides who can read a project (`coreApi.projects.access`). A project the user cannot read answers "not found".
+
+## Requirements
+
+- MFF-core 0.1.227 or later; 0.1.303 or later for the theme, the help tab and the help icons.
+- The Science module (`requires` in `module.manifest.json`), which owns projects.
+- Node 20 or later, and the MariaDB database that core creates for the module.
+
+## Install
+
+Install it from MFF-core's modules page. It lives at `App_frontend/src/core/xchem/` inside an MFF-core checkout. Database credentials come from core (`coreApi.getModuleConfig()`); the module has no `.env` file of its own.
+
+## Server routes
+
+All are under the module's mount path and need a signed-in user.
+
+| Route | Purpose | Who |
+|---|---|---|
+| `GET /campaigns?project_id=N` | Campaigns of a project | Overview access and read access to the project |
+| `GET /page-access` | Tabs, roles, grants, and the caller's own tabs | Any user of the module |
+| `GET /page-access/can-save` | Whether the caller may change them | Developers and administrators |
+| `PUT /page-access` | Save the grants | Developers and administrators |
+
+## Layout
+
+```
+module.manifest.json   id, label, version, table prefix, mount path
+backend/
+  index.js             entry point: register(coreApi)
+  routes/              campaigns and page access
+  services/            tab access rule; campaign items on Science projects (not used by a route yet)
+  db/schema.sql        tables xchem_campaigns and xchem_page_access
+frontend/
+  index.js             entry point: dashboard tab and menu page
+  components/          the module's tabs
 ```
 
-Backend harness on `http://localhost:4100`, frontend harness on `http://localhost:3000`. See `docs/MFF-Module-template_dev-setup.md`.
+## Development
 
-## Structure
-
-```
-module.manifest.json    # id, label, version, tablePrefix, mountPath - single source of truth
-backend/                 # this module's real Express router + own DB tables
-frontend/                 # this module's real React components
-dev/                       # local dev harness ONLY - never installed into core, see docs/MFF-Module-template_dev-setup.md
-docs/                       # symlink to mff-core's own docs/ (a shared space core and every
-                            # module link to) - this repo's own docs live there too, prefixed
-                            # MFF-Module-template_*.md: module-manifest.md, install.md,
-                            # dev-setup.md. coreApi/manifest-schema/UI-guide are core's own
-                            # MFF-Core_*.md files in that same shared folder, not duplicated here.
-```
-
-## Renaming this into a real module
-
-See `docs/MFF-Module-template_module-manifest.md`.
-
-## Installing into a real mff-core checkout
-
-How installing/updating actually works is core's own mechanism — see `docs/MFF-Core_module-database-provisioning.md`. `docs/MFF-Module-template_install.md` only covers why this repo has no install script of its own.
+- Everything the module needs from core goes through `coreApi`; it never imports core's code or another module's.
+- There is no local test harness: try changes in a real MFF-core checkout.
+- `npm run lint` checks the code.
+- The version in `module.manifest.json` is set by a pre-commit hook. Enable it once per clone: `git config core.hooksPath .githooks`.
+- No migrations: edit `backend/db/schema.sql` directly. Table names start with `xchem_`.
+- `docs` is a link to the shared MFF documentation. This module's user help is in `docs/help/xchem/`.

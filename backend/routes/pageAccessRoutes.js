@@ -1,10 +1,10 @@
-// Which roles can see which of this module's tabs - staff (canManageUsers,
-// checked frontend-side via coreApi.useRoles) always see every tab
-// regardless of what's configured here; this only ever adds visibility for
-// non-staff roles. Everything this module needs from core comes through
+// Which roles can use which of this module's tabs - staff always have every tab
+// regardless of what's configured here; this only ever adds access for other
+// roles. The rule itself is in ../services/pageAccess.js. Everything this module needs from core comes through
 // coreApi - see docs/MFF-Core_module-core-api.md for the full contract.
 const express = require('express');
 const fail = require('../errors');
+const { tabsFor } = require('../services/pageAccess');
 
 const KNOWN_PAGES = [
   { key: 'overview', label: 'Overview' }
@@ -25,7 +25,8 @@ module.exports = function buildRouter(coreApi) {
         if (!access[row.page_key]) access[row.page_key] = [];
         access[row.page_key].push(row.role);
       }
-      res.json({ pages: KNOWN_PAGES, roles, access });
+      // mine: the tabs the caller may use; the screen shows exactly these.
+      res.json({ pages: KNOWN_PAGES, roles, access, mine: tabsFor(req.user, access) });
     } catch (err) {
       fail(res, 'Failed to fetch page access', err);
     } finally {
