@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { usePageState } from '../usePageState';
+import { helpUi } from '../help';
 
 // Colours are core's theme variables (core >= 0.1.275), never hex.
 const wrapperStyle = { border: '1px solid var(--line)', borderRadius: '4px', overflow: 'auto' };
@@ -25,6 +26,9 @@ function PageAccessTab({ coreApi }) {
   // Which one is used is fixed for the whole session, so hook order is stable.
   const useSortedRows = coreApi.useSortedRows || useUnsortedRows;
   const SortHeader = (coreApi.ui && coreApi.ui.SortHeader) || PlainHeader;
+  const { HelpTip } = helpUi(coreApi);
+  // A column heading with its tip from tips.md ("## page-access").
+  const tip = (key, text) => <HelpTip module="xchem" tab="page-access" tipKey={key} anchor="what-to-do">{text}</HelpTip>;
   // Asked of the server, so Save is only offered to those it will accept.
   // null = not answered yet.
   const [canSave, setCanSave] = useState(null);
@@ -95,8 +99,8 @@ function PageAccessTab({ coreApi }) {
         <table style={tableStyle}>
           <thead style={theadStyle}>
             <tr>
-              <SortHeader table={table} column="page" label="Page" style={thStyle}>Page</SortHeader>
-              {roles.map(role => <SortHeader key={role} table={table} column={`role:${role}`} label={role} style={thStyle}>{role}</SortHeader>)}
+              <SortHeader table={table} column="page" label="Page" style={thStyle}>{tip('page', 'Page')}</SortHeader>
+              {roles.map(role => <SortHeader key={role} table={table} column={`role:${role}`} label={role} style={thStyle}>{tip('role', role)}</SortHeader>)}
             </tr>
           </thead>
           <tbody>

@@ -16,6 +16,7 @@ import React, { useEffect, useState } from 'react';
 import OverviewTab from './OverviewTab';
 import PageAccessTab from './PageAccessTab';
 import { usePageState } from '../usePageState';
+import { helpUi } from '../help';
 
 // 'page-access' is deliberately not in here - who sees it is decided by
 // canManageUsers, not something the access list itself can grant/revoke. Who
@@ -47,6 +48,7 @@ function tabStyle(isActive) {
 
 const loadingStyle = { textAlign: 'center', padding: '20px' };
 const noticeStyle = { marginBottom: '16px' };
+const helpStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
 
 function Dashboard({ coreApi }) {
   const { api, useAuth, useRoles } = coreApi;
@@ -78,6 +80,7 @@ function Dashboard({ coreApi }) {
   const currentTab = visibleTabs.find(t => t.key === activeTab) || visibleTabs[0];
   if (!currentTab) return <div style={loadingStyle}>You don't have access to any tab in this module.</div>;
   const ActiveComponent = currentTab.component;
+  const { HelpIcon } = helpUi(coreApi);
 
   const renderPage = selection => (
     <div>
@@ -91,6 +94,10 @@ function Dashboard({ coreApi }) {
             {tab.label}
           </div>
         ))}
+        {/* Help for the tab on show: its page is named after the tab key. */}
+        <span style={helpStyle}>
+          <HelpIcon module="xchem" page={currentTab.key} label={currentTab.label} />
+        </span>
       </div>
       <ActiveComponent coreApi={coreApi} selection={selection} />
     </div>

@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import styles from '../styles/OverviewTab.module.css';
 import { formatDate } from '../formatDate';
+import { helpUi } from '../help';
 
 const tableStyle = { width: '100%', borderCollapse: 'collapse' };
 // Core's theme variables (core >= 0.1.275), no hex colours.
@@ -26,6 +27,9 @@ function OverviewTab({ coreApi, selection }) {
   // Which one is used is fixed for the whole session, so hook order is stable.
   const useSortedRows = coreApi.useSortedRows || useUnsortedRows;
   const SortHeader = (coreApi.ui && coreApi.ui.SortHeader) || PlainHeader;
+  const { HelpTip } = helpUi(coreApi);
+  // A column heading with its tip from tips.md ("## overview").
+  const tip = (key, text) => <HelpTip module="xchem" tab="overview" tipKey={key} anchor="campaign-list">{text}</HelpTip>;
   // The answer is kept together with the project it belongs to, so one
   // project's campaigns are never shown under another.
   const [result, setResult] = useState({ projectId: null, rows: NO_CAMPAIGNS, error: '' });
@@ -56,9 +60,9 @@ function OverviewTab({ coreApi, selection }) {
       <table style={tableStyle}>
         <thead>
           <tr>
-            <SortHeader table={table} column="title" label="Campaign" style={thStyle}>Campaign</SortHeader>
-            <SortHeader table={table} column="status" label="Status" style={thStyle}>Status</SortHeader>
-            <SortHeader table={table} column="created" label="Created" style={thStyle}>Created</SortHeader>
+            <SortHeader table={table} column="title" label="Campaign" style={thStyle}>{tip('campaign', 'Campaign')}</SortHeader>
+            <SortHeader table={table} column="status" label="Status" style={thStyle}>{tip('status', 'Status')}</SortHeader>
+            <SortHeader table={table} column="created" label="Created" style={thStyle}>{tip('created', 'Created')}</SortHeader>
           </tr>
         </thead>
         <tbody>
