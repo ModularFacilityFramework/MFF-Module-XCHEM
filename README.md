@@ -14,7 +14,7 @@ It lists the campaigns of the project chosen at the top of the page. Campaigns c
 
 The campaign list needs both of these. The server enforces them; the screen only reflects them.
 
-- **Page access**: the pages are declared in `module.manifest.json` (`"pages"`) and granted in MFF-core under Setup, Preferences, Access. A page with no grant is closed: only developers and administrators (and core's superuser role, if one is set) have it. Routes take `coreApi.requirePage('<page key>')`, and the tab and menu entry carry the same `pageKey`, so core hides them from everyone else.
+- **Page access**: the pages are declared in `module.manifest.json` (`"pages"`) and granted in MFF-core under Setup, Preferences, Access. A page with no grant is closed: only developers and administrators (and core's superuser role, if one is set) have it. Routes take `coreApi.requirePage('<page key>')`, and the tab and menu entry carry the same `pageKey`, so core hides them from everyone else. From core 0.1.328 a grant is read or write (`"accessLevels": true`): a `GET` needs read and any other method needs write. XCHEM only shows data so far, so read is enough for all of it. A button that changes data is shown only when `coreApi.useModuleAccess('xchem').canWrite('<page key>')` allows it.
 - **Project access**: core decides who can read a project (`coreApi.projects.access`). A project the user cannot read answers "not found".
 
 ## Requirements
