@@ -56,7 +56,7 @@ function OverviewTab({ coreApi, selection }) {
   if (result.error) return <div className={styles.error}>{result.error}</div>;
 
   return (
-    <div className={styles.container}>
+    <div>
       <table style={tableStyle}>
         <thead>
           <tr>

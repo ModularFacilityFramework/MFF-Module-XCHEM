@@ -1,8 +1,4 @@
 /* Colours are core's theme variables (core >= 0.1.275), never hex. */
-.container {
-  /* No padding here on purpose: core gives the page its own 8 px. */
-}
-
 .loading {
   text-align: center;
   padding: 20px;

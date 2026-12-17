@@ -46,7 +46,6 @@ module.manifest.json   id, label, version, table prefix, mount path
 backend/
   index.js             entry point: register(coreApi)
   routes/              campaigns
-  services/            campaign items on Science projects (not used by a route yet)
   db/schema.sql        table xchem_campaigns
 frontend/
   index.js             entry point: dashboard tab and menu page
