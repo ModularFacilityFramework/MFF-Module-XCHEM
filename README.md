@@ -10,6 +10,10 @@ It lists the campaigns of the project chosen at the top of the page. Campaigns c
 |---|---|
 | `overview` (Overview) | The chosen project's campaigns |
 
+## Where it is in the menu
+
+XCHEM is listed under MX in the left menu (`underModule: 'mx'`, core 0.1.240 or later), and then has no permanent Dashboard tab; its address is `/xchem`, and a `/dashboard?tab=xchem` link opens it. If MX is not installed, or the user cannot use it, XCHEM has an ordinary menu entry and Dashboard tab. XCHEM does not require MX.
+
 ## Access control
 
 The campaign list needs both of these. The server enforces them; the screen only reflects them.
