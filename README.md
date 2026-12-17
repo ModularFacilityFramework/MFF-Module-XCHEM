@@ -39,6 +39,10 @@ All are under the module's mount path and need a signed-in user.
 |---|---|---|
 | `GET /campaigns?project_id=N` | Campaigns of a project | The `overview` page and read access to the project |
 
+## Daily report
+
+From core 0.1.379 XCHEM gives core's daily report one sentence: how many campaigns were started that day. When none were, it answers nothing and core lists XCHEM under "Nothing to report".
+
 ## Layout
 
 ```
@@ -46,6 +50,7 @@ module.manifest.json   id, label, version, table prefix, mount path
 backend/
   index.js             entry point: register(coreApi)
   routes/              campaigns
+  dailyReport.js       XCHEM's part of core's daily report
   db/schema.sql        table xchem_campaigns
 frontend/
   index.js             entry point: dashboard tab and menu page
