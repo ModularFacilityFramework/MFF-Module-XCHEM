@@ -3,10 +3,8 @@
 // core's own Dashboard content wrapper (registerDashboardTab case) or inside
 // the persistent shell (registerMenuPage case) - either way core already
 // applies the outer page padding/background, so this component starts
-// directly with its own sub-tab bar, no full-page wrapper of its own. See
-// docs/MFF-Core_module-ui-guide.md (sub-tab bar pattern) for where these style values
-// come from - they're not invented, they match core's own Setup tab
-// (Preferences/File Upload) exactly, so this stays visually native.
+// directly with its own tab bar (core's mff-tabs / mff-tab classes), no
+// full-page wrapper of its own.
 //
 // Add a new tab here for every real page/section this module grows. Who gets a
 // page is core's decision: it is declared in module.manifest.json "pages", its
@@ -19,27 +17,6 @@ import OverviewTab from './OverviewTab';
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
-
-// Colours are core's theme variables (core >= 0.1.275), never hex. Core gives
-// the page its own 8 px padding, so this module adds none around its content.
-const tabBarStyle = {
-  display: 'flex',
-  borderBottom: '1px solid var(--line)',
-  marginBottom: '8px',
-  backgroundColor: 'var(--surface-alt)'
-};
-
-function tabStyle(isActive) {
-  return {
-    padding: '6px 16px',
-    cursor: 'pointer',
-    backgroundColor: isActive ? 'var(--surface)' : 'transparent',
-    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
-    color: isActive ? 'var(--brand)' : 'var(--ink)',
-    fontWeight: isActive ? 600 : 'normal',
-    fontSize: '13px'
-  };
-}
 
 const helpStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
 
@@ -55,15 +32,18 @@ function Dashboard({ coreApi }) {
 
   const renderPage = selection => (
     <div>
-      <div style={tabBarStyle}>
+      <div className="mff-tabs" role="tablist">
         {TABS.map(tab => (
-          <div
+          <button
+            type="button"
             key={tab.key}
-            style={tabStyle(tab.key === currentTab.key)}
+            className="mff-tab"
+            role="tab"
+            aria-selected={tab.key === currentTab.key}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
-          </div>
+          </button>
         ))}
         {/* Help for the tab on show: its page is named after the tab key. */}
         <span style={helpStyle}>

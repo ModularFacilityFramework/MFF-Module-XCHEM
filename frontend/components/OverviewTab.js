@@ -3,12 +3,6 @@
 // is no way to create a campaign yet. Only ever touches core through the
 // coreApi prop (docs/MFF-Core_module-core-api.md).
 import React, { useEffect, useState } from 'react';
-import styles from '../styles/OverviewTab.module.css';
-
-const tableStyle = { width: '100%', borderCollapse: 'collapse' };
-// Core's theme variables (core >= 0.1.275), no hex colours.
-const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px', backgroundColor: 'var(--surface-alt)', color: 'var(--ink)' };
-const tdStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px', color: 'var(--ink)' };
 
 const NO_CAMPAIGNS = [];
 
@@ -41,31 +35,33 @@ function OverviewTab({ coreApi, selection }) {
   }, { rememberAs: 'xchem.campaigns.table', defaultSort: null });
 
   if (!selection || !selection.ready) return null; // ProjectTabs shows loading / error itself
-  if (!projectId) return <p className={styles.empty}>No project to show campaigns for.</p>;
-  if (!current) return <div className={styles.loading}>Loading...</div>;
-  if (result.error) return <div className={styles.error}>{result.error}</div>;
+  if (!projectId) return <p className="mff-empty">No project to show campaigns for.</p>;
+  if (!current) return <div className="mff-loading">Loading...</div>;
+  if (result.error) return <div className="mff-error">{result.error}</div>;
 
   return (
     <div>
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            <SortHeader table={table} column="title" label="Campaign" style={thStyle}>{tip('campaign', 'Campaign')}</SortHeader>
-            <SortHeader table={table} column="status" label="Status" style={thStyle}>{tip('status', 'Status')}</SortHeader>
-            <SortHeader table={table} column="created" label="Created" style={thStyle}>{tip('created', 'Created')}</SortHeader>
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map(c => (
-            <tr key={c.id}>
-              <td style={tdStyle}>{c.title}</td>
-              <td style={tdStyle}>{c.status}</td>
-              <td style={tdStyle}>{coreApi.dates.formatDate(c.created_at)}</td>
+      <div className="mff-table-wrap">
+        <table className="mff-table">
+          <thead>
+            <tr>
+              <SortHeader table={table} column="title" label="Campaign">{tip('campaign', 'Campaign')}</SortHeader>
+              <SortHeader table={table} column="status" label="Status">{tip('status', 'Status')}</SortHeader>
+              <SortHeader table={table} column="created" label="Created">{tip('created', 'Created')}</SortHeader>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      {table.rows.length === 0 && <p className={styles.empty}>No campaigns in this project yet.</p>}
+          </thead>
+          <tbody>
+            {table.rows.map(c => (
+              <tr key={c.id}>
+                <td>{c.title}</td>
+                <td>{c.status}</td>
+                <td>{coreApi.dates.formatDate(c.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.rows.length === 0 && <p className="mff-empty">No campaigns in this project yet.</p>}
     </div>
   );
 }
