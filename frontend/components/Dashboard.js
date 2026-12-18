@@ -18,8 +18,6 @@ const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
 
-const helpStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
-
 function Dashboard({ coreApi }) {
   // Selected tab survives leaving the page and reloads, per user. A saved tab
   // that no longer exists falls back to the first one below (currentTab), no
@@ -46,9 +44,8 @@ function Dashboard({ coreApi }) {
           </button>
         ))}
         {/* Help for the tab on show: its page is named after the tab key. */}
-        <span style={helpStyle}>
-          <HelpIcon module="xchem" page={currentTab.key} label={currentTab.label} />
-        </span>
+        <span className="mff-spacer" />
+        <HelpIcon module="xchem" page={currentTab.key} label={currentTab.label} />
       </div>
       <ActiveComponent coreApi={coreApi} selection={selection} />
     </div>
