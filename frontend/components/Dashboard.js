@@ -15,8 +15,6 @@
 // coreApi.useModuleAccess and let the registration accept either.
 import React from 'react';
 import OverviewTab from './OverviewTab';
-import { usePageState } from '../usePageState';
-import { helpUi } from '../help';
 
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
@@ -50,11 +48,11 @@ function Dashboard({ coreApi }) {
   // Selected tab survives leaving the page and reloads, per user. A saved tab
   // that no longer exists falls back to the first one below (currentTab), no
   // error.
-  const [activeTab, setActiveTab] = usePageState(coreApi, 'xchem.dashboard.tab', null, v => v === null || typeof v === 'string');
+  const [activeTab, setActiveTab] = coreApi.usePageState('xchem.dashboard.tab', null, v => v === null || typeof v === 'string');
 
   const currentTab = TABS.find(t => t.key === activeTab) || TABS[0];
   const ActiveComponent = currentTab.component;
-  const { HelpIcon } = helpUi(coreApi);
+  const { HelpIcon } = coreApi.ui;
 
   const renderPage = selection => (
     <div>

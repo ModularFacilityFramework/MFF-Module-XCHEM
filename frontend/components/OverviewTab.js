@@ -4,19 +4,11 @@
 // coreApi prop (docs/MFF-Core_module-core-api.md).
 import React, { useEffect, useState } from 'react';
 import styles from '../styles/OverviewTab.module.css';
-import { formatDate } from '../formatDate';
-import { helpUi } from '../help';
 
 const tableStyle = { width: '100%', borderCollapse: 'collapse' };
 // Core's theme variables (core >= 0.1.275), no hex colours.
 const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px', backgroundColor: 'var(--surface-alt)', color: 'var(--ink)' };
 const tdStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px', color: 'var(--ink)' };
-
-// Fallbacks for a core older than the shared sortable-table helpers (v0.1.223).
-const useUnsortedRows = rows => ({ rows });
-function PlainHeader({ table, column, label, ...thProps }) {
-  return <th {...thProps} />;
-}
 
 const NO_CAMPAIGNS = [];
 
@@ -24,10 +16,8 @@ function OverviewTab({ coreApi, selection }) {
   const { api } = coreApi;
   // Nothing project-specific until ProjectTabs has loaded.
   const projectId = selection && selection.ready ? selection.projectId : null;
-  // Which one is used is fixed for the whole session, so hook order is stable.
-  const useSortedRows = coreApi.useSortedRows || useUnsortedRows;
-  const SortHeader = (coreApi.ui && coreApi.ui.SortHeader) || PlainHeader;
-  const { HelpTip } = helpUi(coreApi);
+  const { useSortedRows } = coreApi;
+  const { SortHeader, HelpTip } = coreApi.ui;
   // A column heading with its tip from tips.md ("## overview").
   const tip = (key, text) => <HelpTip module="xchem" tab="overview" tipKey={key} anchor="campaign-list">{text}</HelpTip>;
   // The answer is kept together with the project it belongs to, so one
@@ -70,7 +60,7 @@ function OverviewTab({ coreApi, selection }) {
             <tr key={c.id}>
               <td style={tdStyle}>{c.title}</td>
               <td style={tdStyle}>{c.status}</td>
-              <td style={tdStyle}>{formatDate(coreApi, c.created_at)}</td>
+              <td style={tdStyle}>{coreApi.dates.formatDate(c.created_at)}</td>
             </tr>
           ))}
         </tbody>
