@@ -7,9 +7,8 @@
 // label, same component, same page access. Keep it that way - core shows them
 // as one. The menu page also gives the module its own path, /xchem.
 //
-// XCHEM is a part of MX (manifest "parent": "mx", core >= 0.1.283): core shows
-// its page as a sub-tab of MX's page and its entry under MX in the left menu.
-// For a user who has XCHEM but not MX, it is an ordinary tab and menu entry.
+// Where XCHEM sits (under MX) is decided by core's one list (moduleParent.js);
+// the module sets nothing for it.
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 

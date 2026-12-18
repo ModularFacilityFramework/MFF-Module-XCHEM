@@ -12,7 +12,7 @@ It lists the campaigns of the project chosen at the top of the page. Campaigns c
 
 ## Where it is in the menu
 
-XCHEM is a part of MX (`"parent": "mx"` in the manifest, core 0.1.283 or later): its page is a sub-tab of MX's page and its entry is under MX in the left menu. Its address is `/xchem`. A user who has XCHEM but not MX sees it as an ordinary tab and menu entry. MX must be installed before XCHEM.
+XCHEM sits under MX in the left menu and as a sub-tab of MX's page because core's one list of where modules sit (`moduleParent.js`) puts it there; the module sets nothing for it. Its address is `/xchem`. A user who has XCHEM but not MX sees it as an ordinary tab and menu entry.
 
 ## Access control
 
