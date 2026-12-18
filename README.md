@@ -12,7 +12,7 @@ It lists the campaigns of the project chosen at the top of the page. Campaigns c
 
 ## Where it is in the menu
 
-XCHEM sits under MX in the left menu and as a sub-tab of MX's page because core's one list of where modules sit (`moduleParent.js`) puts it there; the module sets nothing for it. Its address is `/xchem`. A user who has XCHEM but not MX sees it as an ordinary tab and menu entry.
+Where XCHEM sits in the menu is core's decision; the module sets nothing for it. Its address is `/xchem`. XCHEM does not depend on any module except Science, which owns projects.
 
 ## Access control
 
