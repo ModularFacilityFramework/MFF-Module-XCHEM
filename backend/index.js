@@ -11,10 +11,9 @@ module.exports = function register(coreApi) {
   const moduleApi = { ...coreApi, pool: createPool(coreApi.getModuleConfig()) };
   const router = express.Router();
   router.use(buildCampaignRouter(moduleApi));
-  // Core's daily report (an older core has none). A fault here must not stop
-  // the module.
+  // Core's daily report. A fault here must not stop the module.
   try {
-    if (coreApi.registerDailyReport) coreApi.registerDailyReport(dailyReport(moduleApi.pool), { area: 'data' });
+    coreApi.registerDailyReport(dailyReport(moduleApi.pool), { area: 'data' });
   } catch (err) {
     console.error('[xchem] daily report not registered:', err);
   }

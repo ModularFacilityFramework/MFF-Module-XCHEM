@@ -18,7 +18,7 @@ export function register(coreApi) {
   const page = {
     key: manifest.id,
     label: manifest.label,
-    icon: 'XC', // shown in the left menu; an older core ignores it
+    icon: 'XC', // shown in the left menu
     pageKey: 'overview', // core hides it from anyone not granted the page
     component: Page
   };

@@ -19,7 +19,7 @@ module.exports = function buildRouter(coreApi) {
 
     let conn;
     try {
-      if (!coreApi.projects || !(await coreApi.projects.available())) {
+      if (!(await coreApi.projects.available())) {
         return res.status(503).json({ error: 'Projects are not available (is the Science module installed?)' });
       }
       const access = await coreApi.projects.access(req.user, projectId);

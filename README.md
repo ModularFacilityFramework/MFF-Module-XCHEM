@@ -23,7 +23,7 @@ The campaign list needs both of these. The server enforces them; the screen only
 
 ## Requirements
 
-- MFF-core 0.1.227 or later; 0.1.303 or later for the theme, the help tab and the help icons.
+- MFF-core 0.1.395 or later.
 - The Science module (`requires` in `module.manifest.json`), which owns projects.
 - Node 20 or later, and the MariaDB database that core creates for the module.
 

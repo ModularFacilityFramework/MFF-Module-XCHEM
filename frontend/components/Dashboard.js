@@ -41,7 +41,6 @@ function tabStyle(isActive) {
   };
 }
 
-const noticeStyle = { marginBottom: '16px' };
 const helpStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
 
 function Dashboard({ coreApi }) {
@@ -80,15 +79,7 @@ function Dashboard({ coreApi }) {
   // rendered inside it for the selected project. When XCHEM gets forms that
   // create things, wrap them in coreApi.ui.ProjectTask and only create when
   // selection.canCreate - and check the same on the server.
-  const ProjectTabs = coreApi.ui && coreApi.ui.ProjectTabs;
-  if (!ProjectTabs) {
-    return (
-      <div>
-        <div style={noticeStyle}>Projects need MFF-core 0.1.227 or later.</div>
-        {renderPage(null)}
-      </div>
-    );
-  }
+  const { ProjectTabs } = coreApi.ui;
   return (
     <ProjectTabs rememberAs="xchem.dashboard" moduleId="xchem">
       {renderPage}
