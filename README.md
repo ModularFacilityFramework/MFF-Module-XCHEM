@@ -12,7 +12,7 @@ It lists the campaigns of the project chosen at the top of the page. Campaigns c
 
 ## Where it is in the menu
 
-XCHEM is listed under MX in the left menu (`underModule: 'mx'`, core 0.1.240 or later), and then has no permanent Dashboard tab; its address is `/xchem`, and a `/dashboard?tab=xchem` link opens it. If MX is not installed, or the user cannot use it, XCHEM has an ordinary menu entry and Dashboard tab. XCHEM does not require MX.
+XCHEM is a part of MX (`"parent": "mx"` in the manifest, core 0.1.283 or later): its page is a sub-tab of MX's page and its entry is under MX in the left menu. Its address is `/xchem`. A user who has XCHEM but not MX sees it as an ordinary tab and menu entry. MX must be installed before XCHEM.
 
 ## Access control
 

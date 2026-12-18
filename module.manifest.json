@@ -1,11 +1,12 @@
 {
   "id": "xchem",
   "label": "XCHEM",
-  "version": "0.1.28",
+  "version": "0.1.29",
   "tablePrefix": "xchem_",
   "mountPath": "/xchem",
   "backendEntry": "backend/index.js",
   "frontendEntry": "frontend/index.js",
+  "parent": "mx",
   "requires": [
     "science"
   ],

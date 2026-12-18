@@ -7,9 +7,9 @@
 // label, same component, same page access. Keep it that way - core shows them
 // as one. The menu page also gives the module its own path, /xchem.
 //
-// The menu entry is listed under MX's (underModule, core >= 0.1.239). The module
-// does not require MX: without it, or without access to it, XCHEM keeps an
-// ordinary menu entry and its dashboard tab.
+// XCHEM is a part of MX (manifest "parent": "mx", core >= 0.1.283): core shows
+// its page as a sub-tab of MX's page and its entry under MX in the left menu.
+// For a user who has XCHEM but not MX, it is an ordinary tab and menu entry.
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 
@@ -24,5 +24,5 @@ export function register(coreApi) {
   };
 
   coreApi.registerDashboardTab(manifest.id, { ...page });
-  coreApi.registerMenuPage(manifest.id, { ...page, path: `/${manifest.id}`, underModule: 'mx' });
+  coreApi.registerMenuPage(manifest.id, { ...page, path: `/${manifest.id}` });
 }
